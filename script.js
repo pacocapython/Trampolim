@@ -1,5 +1,10 @@
 // URL base apontando para o prefixo /api do server.js
 const API_URL = 'https://trampolim.onrender.com/api';
+// Configuração do cliente Supabase no Frontend
+const SUPABASE_URL = 'https://pwuaaxmmaoyakiqgnzza.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_AFazj2ajsy0P-h8Rc1_5eg_I0LXT_Lb'; // Use a sua Publishable/Anon Key aqui
+
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 // Estado do app e da conexão com o banco de dados
 const estadoApp = {
@@ -16,44 +21,51 @@ const estadoApp = {
 };
 
 // Buscando cursos do Supabase via Backend com verificação de segurança
+// Buscando cursos do Supabase diretamente do frontend
 async function carregarCursosDoBanco() {
     try {
-        const resposta = await fetch(`${API_URL}/cursos`);
-        const cursosDoBanco = await resposta.json();
-        
+        const { data: cursosDoBanco, error } = await supabase
+            .from('cursos')
+            .select('*');
+
+        if (error) throw error;
+
         console.log("Cursos vindos do Supabase:", cursosDoBanco);
 
-        if (Array.isArray(cursosDoBanco)) {
+        if (Array.isArray(cursosDoBanco) && cursosDoBanco.length > 0) {
             carregarCursos(cursosDoBanco); 
         } else {
-            console.error("O servidor não retornou uma lista válida de cursos:", cursosDoBanco);
+            console.warn("Nenhum curso cadastrado ou retornado:", cursosDoBanco);
             carregarCursos([]);
         }
 
     } catch (erro) {
-        console.error("Erro ao puxar os cursos do servidor:", erro);
+        console.error("Erro ao puxar os cursos do Supabase:", erro);
         carregarCursos([]);
     }
 }
-
 // Buscando vagas do Supabase via Backend com verificação de segurança
+// Buscando vagas do Supabase diretamente do frontend
 async function carregarVagasDoBanco() {
     try {
-        const resposta = await fetch(`${API_URL}/vagas`);
-        const vagasDoBanco = await resposta.json();
-        
+        const { data: vagasDoBanco, error } = await supabase
+            .from('vagas')
+            .select('*');
+
+        if (error) throw error;
+
         console.log("VAGAS DO BANCO:", vagasDoBanco);
 
-        if (Array.isArray(vagasDoBanco)) {
+        if (Array.isArray(vagasDoBanco) && vagasDoBanco.length > 0) {
             window.listaVagasGlobal = vagasDoBanco;
             carregarVagas(vagasDoBanco);            
         } else {
-            console.error("O servidor não retornou uma lista válida de vagas:", vagasDoBanco);
+            console.warn("Nenhuma vaga cadastrada ou retornada:", vagasDoBanco);
             carregarVagas([]);
         }
-        
+
     } catch (erro) {
-        console.error("Erro ao puxar as vagas:", erro);
+        console.error("Erro ao puxar as vagas do Supabase:", erro);
         carregarVagas([]);
     }
 }
