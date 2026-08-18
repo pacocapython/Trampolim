@@ -15,7 +15,7 @@ const estadoApp = {
 // Buscando cursos do Supabase
 async function carregarCursosDoBanco() {
     try {
-        const resposta = await fetch('https://trampolim.onrender.com/');
+        const resposta = await fetch('https://trampolim.onrender.com');
         const cursosDoBanco = await resposta.json();
         
         console.log("Cursos vindos do Supabase:", cursosDoBanco);
@@ -112,7 +112,7 @@ function fazerLogin(event) {
 
     console.log("DADOS ENVIADOS PARA A API:", dadosParaEnviar);
 
-    fetch('https://trampolim.onrender.com/', { 
+    fetch('https://trampolim.onrender.com', { 
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
@@ -538,7 +538,7 @@ function mudarParaPainel() {
 
 async function carregarVagasDoBanco() {
     try {
-        const resposta = await fetch('https://trampolim.onrender.com/');
+        const resposta = await fetch('https://trampolim.onrender.com');
         const vagasDoBanco = await resposta.json();
         
         console.log("VAGAS DO BANCO:", vagasDoBanco);
