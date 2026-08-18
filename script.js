@@ -15,32 +15,46 @@ const estadoApp = {
     senhaUsuario: "",
 };
 
-// Buscando cursos do Supabase via Backend
+// Buscando cursos do Supabase via Backend com verificação de segurança
 async function carregarCursosDoBanco() {
     try {
         const resposta = await fetch(`${API_URL}/cursos`);
         const cursosDoBanco = await resposta.json();
         
         console.log("Cursos vindos do Supabase:", cursosDoBanco);
-        carregarCursos(cursosDoBanco); 
+
+        if (Array.isArray(cursosDoBanco)) {
+            carregarCursos(cursosDoBanco); 
+        } else {
+            console.error("O servidor não retornou uma lista válida de cursos:", cursosDoBanco);
+            carregarCursos([]);
+        }
 
     } catch (erro) {
         console.error("Erro ao puxar os cursos do servidor:", erro);
+        carregarCursos([]);
     }
 }
 
-// Buscando vagas do Supabase via Backend
+// Buscando vagas do Supabase via Backend com verificação de segurança
 async function carregarVagasDoBanco() {
     try {
         const resposta = await fetch(`${API_URL}/vagas`);
         const vagasDoBanco = await resposta.json();
         
         console.log("VAGAS DO BANCO:", vagasDoBanco);
-        window.listaVagasGlobal = vagasDoBanco;
-        carregarVagas(vagasDoBanco);            
+
+        if (Array.isArray(vagasDoBanco)) {
+            window.listaVagasGlobal = vagasDoBanco;
+            carregarVagas(vagasDoBanco);            
+        } else {
+            console.error("O servidor não retornou uma lista válida de vagas:", vagasDoBanco);
+            carregarVagas([]);
+        }
         
     } catch (erro) {
         console.error("Erro ao puxar as vagas:", erro);
+        carregarVagas([]);
     }
 }
 
@@ -223,8 +237,8 @@ function carregarVagas(listaDeVagas) {
     if (!container) return;
     container.innerHTML = "";   
 
-    if (!listaDeVagas || listaDeVagas.length === 0) {
-        container.innerHTML = `<p style="color: white; padding: 20px;">Nenhuma vaga encontrada no banco de dados.</p>`;
+    if (!Array.isArray(listaDeVagas) || listaDeVagas.length === 0) {
+        container.innerHTML = `<p style="color: white; padding: 20px;">Nenhuma vaga encontrada no momento.</p>`;
         return;
     }
 
@@ -272,8 +286,8 @@ function carregarCursos(listaDeCursos) {
     if (!container) return;
     container.innerHTML = "";
 
-    if (!listaDeCursos || listaDeCursos.length === 0) {
-        container.innerHTML = `<p style="color: white; padding: 20px;">Nenhum curso encontrado no banco de dados.</p>`;
+    if (!Array.isArray(listaDeCursos) || listaDeCursos.length === 0) {
+        container.innerHTML = `<p style="color: white; padding: 20px;">Nenhum curso encontrado no momento.</p>`;
         return;
     }
 
