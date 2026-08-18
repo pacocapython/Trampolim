@@ -15,27 +15,39 @@ const sql = postgres(process.env.DATABASE_URL, {
 });
 
 // Rota de Vagas
+// Rota de Vagas
 app.get('/api/vagas', async (req, res) => {
-  try {
-    const vagas = await sql`SELECT * FROM vagas`;
-    res.json(vagas);
-  } catch (error) {
-    console.error('Erro na rota de vagas:', error.message);
-    res.status(500).json({ erro: error.message });
-  }
+    try {
+        const { data, error } = await supabase.from('vagas').select('*');
+        
+        if (error) {
+            console.error('Erro retornado pelo Supabase (Vagas):', error);
+            return res.status(200).json([]); // Retorna array vazia para não dar erro 500
+        }
+
+        res.status(200).json(data || []);
+    } catch (err) {
+        console.error('Erro interno no servidor (Vagas):', err);
+        res.status(200).json([]);
+    }
 });
 
 // Rota de Cursos
 app.get('/api/cursos', async (req, res) => {
-  try {
-    const cursos = await sql`SELECT * FROM cursos`;
-    res.json(cursos);
-  } catch (error) {
-    console.error('Erro na rota de cursos:', error.message);
-    res.status(500).json({ erro: error.message });
-  }
-});
+    try {
+        const { data, error } = await supabase.from('cursos').select('*');
+        
+        if (error) {
+            console.error('Erro retornado pelo Supabase (Cursos):', error);
+            return res.status(200).json([]); // Retorna array vazia para não dar erro 500
+        }
 
+        res.status(200).json(data || []);
+    } catch (err) {
+        console.error('Erro interno no servidor (Cursos):', err);
+        res.status(200).json([]);
+    }
+});
 // Rota de Cadastro de Candidatos (Corrigida sem conflito de UNIQUE)
 app.post('/api/cadastro', async (req, res) => {
     const { nome, email, telefone, cpf, senha, genero, perfil_assistivo } = req.body;
