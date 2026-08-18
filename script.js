@@ -1,4 +1,7 @@
-// estado do app e da conexão com o banco de dados
+// URL base apontando para o prefixo /api do server.js
+const API_URL = 'https://trampolim.onrender.com/api';
+
+// Estado do app e da conexão com o banco de dados
 const estadoApp = {
     usuarioConectado: false,
     tamanhoFonteAmpliado: false,
@@ -12,14 +15,13 @@ const estadoApp = {
     senhaUsuario: "",
 };
 
-// Buscando cursos do Supabase
+// Buscando cursos do Supabase via Backend
 async function carregarCursosDoBanco() {
     try {
-        const resposta = await fetch('https://trampolim.onrender.com');
+        const resposta = await fetch(`${API_URL}/cursos`);
         const cursosDoBanco = await resposta.json();
         
         console.log("Cursos vindos do Supabase:", cursosDoBanco);
-
         carregarCursos(cursosDoBanco); 
 
     } catch (erro) {
@@ -27,7 +29,22 @@ async function carregarCursosDoBanco() {
     }
 }
 
-// sistema de transitar entre as telas de login, explicação e a tela principal
+// Buscando vagas do Supabase via Backend
+async function carregarVagasDoBanco() {
+    try {
+        const resposta = await fetch(`${API_URL}/vagas`);
+        const vagasDoBanco = await resposta.json();
+        
+        console.log("VAGAS DO BANCO:", vagasDoBanco);
+        window.listaVagasGlobal = vagasDoBanco;
+        carregarVagas(vagasDoBanco);            
+        
+    } catch (erro) {
+        console.error("Erro ao puxar as vagas:", erro);
+    }
+}
+
+// Sistema de navegação entre telas
 function mudarParaTela(nomeTela) {
     document.getElementById('tela-login').classList.add('hidden');
     document.getElementById('tela-onboarding').classList.add('hidden');
@@ -43,7 +60,7 @@ function mudarParaTela(nomeTela) {
     }
 }
 
-// sistema de mudar de abas vagas, perfil assistivo, cursos, ajustes e da ficha
+// Sistema de navegação entre abas
 function mudarParaAba(nomeAba) {
     const abas = ['vagas', 'perfil', 'cursos', 'ajustes'];
 
@@ -64,14 +81,13 @@ function mudarParaAba(nomeAba) {
     });
 }
 
-// area de login cadastro do trampolimmmm
+// Área de cadastro/login integrada com a rota /api/cadastro do server.js
 function fazerLogin(event) {
     if (event) event.preventDefault();
 
     const nomeDigitado = document.getElementById('campo-nome')?.value.trim() || "Candidato";
     const telefoneDigitado = document.getElementById('campo-numero')?.value.trim() || "Não informado"; 
     const sexoSelecionado = document.getElementById('login-sexo')?.value || "Não Informado";
-    
     const emailCpfDigitado = document.getElementById('campo-email')?.value.trim() || ""; 
     const senhaDigitada = document.getElementById('campo-senha')?.value || "";
 
@@ -83,7 +99,7 @@ function fazerLogin(event) {
         }
     }
 
-    // atualiza o estado do app
+    // Atualiza o estado da aplicação
     estadoApp.usuarioConectado = true;
     estadoApp.nomeUsuario = nomeDigitado;
     estadoApp.telefoneUsuario = telefoneDigitado; 
@@ -91,28 +107,30 @@ function fazerLogin(event) {
     estadoApp.email_cpfUsuario = emailCpfDigitado; 
     estadoApp.senhaUsuario = senhaDigitada;        
 
-    // atualiza o nome de usuario na tela principal
+    // Atualiza nomes no painel do usuário
     const sidebarNome = document.getElementById('sidebar-nome');
     if (sidebarNome) sidebarNome.textContent = nomeDigitado;
     const mobileNome = document.getElementById('mobile-nome');
     if (mobileNome) mobileNome.textContent = nomeDigitado;
 
-    if (typeof carregarVagasDoBanco === 'function') carregarVagasDoBanco();
-    if (typeof carregarCursosDoBanco === 'function') carregarCursosDoBanco();
+    // Carrega os dados das outras rotas
+    carregarVagasDoBanco();
+    carregarCursosDoBanco();
 
-    // envia estes dados preenchidos para o server local
+    // Monta o payload exatamente com as chaves que o req.body do server.js aceita
     const dadosParaEnviar = {
         nome: estadoApp.nomeUsuario,  
         telefone: estadoApp.telefoneUsuario,
         genero: estadoApp.sexoUsuario,
         email: estadoApp.email_cpfUsuario.includes('@') ? estadoApp.email_cpfUsuario : null,
         cpf: !estadoApp.email_cpfUsuario.includes('@') ? estadoApp.email_cpfUsuario : null,
-        senha: estadoApp.senhaUsuario
+        senha: estadoApp.senhaUsuario,
+        perfil_assistivo: null
     };
 
     console.log("DADOS ENVIADOS PARA A API:", dadosParaEnviar);
 
-    fetch('https://trampolim.onrender.com', { 
+    fetch(`${API_URL}/cadastro`, { 
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
@@ -122,12 +140,15 @@ function fazerLogin(event) {
     .then(resposta => resposta.json())
     .then(dados => {
         console.log("Resposta do servidor:", dados);
+        if (dados.sucesso) {
+            mudarParaTela('onboarding');
+        } else {
+            alert(dados.erro || "Erro ao efetuar cadastro.");
+        }
     })
     .catch(erro => {
         console.error("Erro ao enviar dados para o servidor:", erro);
     });
-
-    mudarParaTela('onboarding'); 
 }
 
 function fazerLogout() {
@@ -159,7 +180,6 @@ function fazerLogout() {
 }
 
 function pularLoginParaTestes() {
-    // preenche o estado com dados ficticios para a ficha e banco de dados
     estadoApp.usuarioConectado = true;
     estadoApp.nomeUsuario = "Convidado de Teste";
     estadoApp.telefoneUsuario = "999999999";
@@ -167,22 +187,18 @@ function pularLoginParaTestes() {
     estadoApp.email_cpfUsuario = "teste@convidado.com";
     estadoApp.senhaUsuario = "123456";
 
-    // atualiza para perfil mobile
     const sidebarNome = document.getElementById('sidebar-nome');
     if (sidebarNome) sidebarNome.textContent = "Convidado de Teste";
     
     const mobileNome = document.getElementById('mobile-nome');
     if (mobileNome) mobileNome.textContent = "Convidado de Teste";
 
-    // carrega os dados da API local
-    if (typeof carregarVagasDoBanco === 'function') carregarVagasDoBanco();
-    if (typeof carregarCursosDoBanco === 'function') carregarCursosDoBanco();
+    carregarVagasDoBanco();
+    carregarCursosDoBanco();
 
-    // avança pra tela do onboarding
     mudarParaTela('onboarding'); 
 }
 
-// verifica o sexo
 function verificarGenero() {
     const selectSexo = document.getElementById('login-sexo');
     const areaOutro = document.getElementById('area-outro-genero');
@@ -202,7 +218,6 @@ function verificarGenero() {
     }
 }
 
-// gera as vagas na area de vagas
 function carregarVagas(listaDeVagas) {
     const container = document.getElementById('container-vagas');
     if (!container) return;
@@ -252,7 +267,6 @@ function carregarVagas(listaDeVagas) {
     });
 }
 
-// gera os cursos na aba de cursos
 function carregarCursos(listaDeCursos) {
     const container = document.getElementById('container-cursos');
     if (!container) return;
@@ -304,7 +318,6 @@ function carregarCursos(listaDeCursos) {
     });
 }
 
-// algumas interações de apertar, inserir dados, de clicar em botoes e exercer uma função
 function assistirVideo(idCurso) {
     if (!window.listaCursosGlobal) return;
     
@@ -331,7 +344,6 @@ function fecharModal() {
     document.getElementById('modal-sucesso').classList.add('hidden');
 }
 
-// configura os controles da acessibilidade visual
 function alternarTamanhoLetra() {
     document.body.classList.toggle('texto-maior');
     const btnTexto = document.getElementById('btn-tamanho-letra');
@@ -356,7 +368,6 @@ function alternarDaltonismo() {
     }
 }
 
-// configura o recurso de voz 
 function alternarLeitorAudio() {
     estadoApp.leitorAudioLigado = !estadoApp.leitorAudioLigado;
     const botao = document.getElementById('botao-audio');
@@ -473,7 +484,6 @@ function baixarFicheiro() {
 
     const listaCandidaturas = estadoApp.candidaturasEfetuadas || [];
 
-    // configura o relatorio assistivo
     let dadosEscritos = `===================================================\n` +
                         `RELATÓRIO ASSISTIVO COMPLETO - PORTAL TRAMPOLIM\n` +
                         `===================================================\n` +
@@ -503,7 +513,6 @@ function baixarFicheiro() {
     document.body.removeChild(linkDownload);
 }
 
-// configura a logica de passos do tutorial do trampolim
 function proximoPasso(numeroPasso) {
     for (let i = 1; i <= 3; i++) {
         const passo = document.getElementById('tutorial-passo-' + i);
@@ -536,20 +545,6 @@ function mudarParaPainel() {
     carregarCursosDoBanco(); 
 }
 
-async function carregarVagasDoBanco() {
-    try {
-        const resposta = await fetch('https://trampolim.onrender.com');
-        const vagasDoBanco = await resposta.json();
-        
-        console.log("VAGAS DO BANCO:", vagasDoBanco);
-        window.listaVagasGlobal = vagasDoBanco;
-        carregarVagas(vagasDoBanco);            
-        
-    } catch (erro) {
-        console.error("Erro ao puxar as vagas:", erro);
-    }
-}
-
 function salvarPerfil(event) {
     if (event) event.preventDefault(); 
     console.log("Requisitos salvos com sucesso!");
@@ -569,5 +564,5 @@ function mostrarNomeDoArquivo() {
     }
 }
 
-// Inicialização Inicial obrigatória
+// Inicializa a tela de login
 mudarParaTela('login');
