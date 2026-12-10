@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trampolim - Empregabilidade Inclusiva</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body id="corpo-app" class="texto-padrao">
+<!--Essa parte define a parte do site-->
+    <header class="cabecalho">
+        <div class="logo-grupo">
+            <div class="logo-letra" aria-hidden="true">T</div>
+            <h1 class="logo-titulo">Trampolim</h1>
+        </div>
+<!--Este daqui deine a de reprodutor de voz e de aumentar letra lá-->
+        <div class="acessibilidade-topo" role="group" aria-label="Ferramentas de acessibilidade">
+            <button onclick="alternarLeitorAudio()" id="botao-audio" class="botao-secundario btn-audio-topo" title="Ativar Áudio de Apoio">
+                🔊
+            </button>
+            <button onclick="alternarTamanhoLetra()" id="btn-tamanho-letra" class="btn-tamanho-topo">
+                A+
+            </button>
+        </div>
+    </header>
+<!--Define a parte quando voce aperta no audio, e pra parar coisa e tal-->
+    <div id="aviso-audio" class="hidden alerta-audio-flutuante">
+        <span id="texto-leitura">A reproduzir áudio explicativo...</span>
+        <button onclick="pararAudio()" class="btn-parar-audio">PARAR</button>
+    </div>
+<!--Parte principal do site que é a area de login do site e é isso-->
+    <main class="flex-1">
+ <section id="tela-login" class="secao-login">
+            <div class="caixa-login">
+                <h2>Entrar no Trampolim</h2>
+                <p>O portal de vagas pensado para o seu bem-estar e autonomia profissional.</p>
+
+                <form onsubmit="event.preventDefault(); fazerLogin(event);" class="formulario-login">
+        
+                    <div class="grupo-campo">
+                        <label for="campo-nome">Nome de Usuário</label>
+                        <input type="text" id="campo-nome" class="input-texto" placeholder="Nome de Usuário" required>
+                    </div> 
+                    
+                    <div class="grupo-campo">
+                        <label for="campo-email">E-mail ou CPF:</label>
+                        <input type="text" id="campo-email" class="input-texto" placeholder="exemplo@trampolim.com" required>
+                    </div>
+                    
+                    <div class="grupo-campo">
+                        <label for="campo-numero">Número de Telefone:</label>
+                        <input type="text" id="campo-numero" class="input-texto" placeholder="(00) 00000-0000" required>
+                    </div>
+
+
+                    <div class="grupo-campo">
+                        <label for="campo-senha">Senha de Acesso:</label>
+                        <input type="password" id="campo-senha" class="input-texto" placeholder="Digite a sua senha" required>
+                    </div>
+
+                    <div class="grupo-campo">
+                        <label for="login-sexo">Sexo / Gênero</label>
+                        <select id="login-sexo" class="input-texto" onchange="verificarGenero()">
+                            <option value="" disabled selected>Selecione uma opção...</option>
+                            <option value="Masculino">Masculino</option>
+                            <option value="Feminino">Feminino</option>
+                            <option value="Não-Binário">Não-Binário</option>
+                            <option value="Outro">Outro</option>
+                            <option value="Prefiro não responder">Prefiro não responder</option>
+                        </select>
+                    </div>
+
+                    <div id="area-outro-genero" class="grupo-campo hidden">
+                        <label for="campo-sexo">Especifique nesta área</label>
+                        <input type="text" id="campo-sexo" class="input-texto" placeholder="Digite sua sexualidade/Gênero">
+                    </div>
+
+                    <button type="submit" class="botao botao-principal btn-login-extenso">Aceder ao Painel</button>
+                </form>
+
+                <button onclick="pularLoginParaTestes()" class="btn-convidado-link">
+                    Entrar como Convidado de Teste
+                </button>
+            </div>
+        </section>
+<!--Três áreas de tutorial e explicações sobre oque o site faz e pá e tal-->
+        <section id="tela-onboarding" class="tela-centrada hidden">
+            <div class="caixa-interface caixa-onboarding-tamanho">
+                <span class="subtitulo-tutorial">Introdução ao Trampolim</span>
+                
+                <div id="tutorial-passo-1" class="passo-tutorial passo-ativo">
+                    <h2 class="titulo-passo-tutorial">O que é o Trampolim?</h2>
+                    <p class="texto-passo-tutorial">
+                        O Trampolim é uma plataforma de empregabilidade inclusiva desenvolvida para conectar profissionais com deficiência ou neurodivergências a empresas preparadas. Nosso foco é eliminar barreiras na contratação.
+                    </p>
+                    <button onclick="proximoPasso(2)" class="botao botao-principal btn-login-extenso">Próximo: O que faz? ➔</button>
+                </div>
+
+                <div id="tutorial-passo-2" class="passo-tutorial hidden">
+                    <h2 class="titulo-passo-tutorial">O que o sistema faz?</h2>
+                    <p class="texto-passo-tutorial">
+                        Em vez de focar apenas em competências técnicas, nosso sistema cruza os seus <strong>requisitos assistivos</strong> (como home office, salas silenciosas ou rampas) com a real infraestrutura das empresas parceiras.
+                    </p>
+                    <button onclick="proximoPasso(3)" class="botao botao-principal btn-login-extenso">Próximo: Acessibilidade ➔</button>
+                </div>
+
+                <div id="tutorial-passo-3" class="passo-tutorial hidden">
+                    <h2 class="titulo-passo-tutorial">Acessibilidade em Primeiro Lugar</h2>
+                    <p class="texto-passo-tutorial">
+                        Toda a nossa interface foi desenhada para ser simples. Oferecemos ferramentas integradas para por exemplo, ajustar o tamanho da letra ou modo de visualização adaptada para daltonismo, garantindo uma navegação confortável para todos.
+                    </p>
+                    <button onclick="mudarParaPainel()" class="botao botao-principal btn-login-extenso">Explorar o Painel de Vagas</button>
+                </div>
+<!--Isso tá definindo a parte dos pontinhos que contam as partes que tu pulou guri--> 
+                <div class="container-indicadores-tutorial">
+                    <div id="ponto-1" class="ponto-indicador ativo"></div>
+                    <div id="ponto-2" class="ponto-indicador"></div>
+                    <div id="ponto-3" class="ponto-indicador"></div>
+                </div>
+            </div>
+        </section>
+<!--O MAIS IMPORTANTE HAHA, parte que aloca todas as abas do sitee das vagas-->
+        <section id="painel-dashboard" class="dashboard-container hidden">
+
+            <div class="topo-mobile">
+        <div class="usuario-avatar-mobile">👤</div>
+        <div class="usuario-info-mobile">
+            <span class="tag-mobile">Candidato</span>
+            <strong id="mobile-nome" class="nome-mobile">Utilizador</strong>
+        </div>
+    </div>
+        <!--Parte que mostra o nome do perfil-->    
+            <aside class="sidebar">
+                <div class="sidebar-perfil">
+                    <p class="sidebar-tag-usuario">Candidato</p>
+                    <p id="sidebar-nome" class="sidebar-nome-usuario">Ultilizador</p>
+                </div>
+                
+<!--Aba lateral, que aloca as vagas, perfil assistivo, video aulas e ajustes da ficha-->
+                <nav class="sidebar-menu">
+                    <button onclick="mudarParaAba('vagas')" id="btn-lateral-vagas" class="btn-menu ativo">
+                        <span>💼</span> Ver Vagas
+                    </button>
+                    <button onclick="mudarParaAba('perfil')" id="btn-lateral-perfil" class="btn-menu">
+                        <span>🧠</span> Perfil Assistivo
+                    </button>
+                    <button onclick="mudarParaAba('cursos')" id="btn-lateral-cursos" class="btn-menu">
+                        <span>📚</span> Vídeo Aulas
+                    </button>
+                    <button onclick="mudarParaAba('ajustes')" id="btn-lateral-ajustes" class="btn-menu">
+                        <span>🎨</span> Ajustes & Ficha
+                    </button>
+                </nav>
+<!--botao de sair da conta e voltar para area de login-->
+                <button onclick="fazerLogout()" class="botao botao-secundario btn-logout-sidebar">
+                    Sair / Desconectar
+                </button>
+            </aside>
+<!--parte do celular onde aquela aba lateral do computador fica em baixo no celular-->
+            <nav class="nav-inferior" aria-label="Navegação móvel">
+                <button onclick="mudarParaAba('vagas')" id="btn-mobile-vagas" class="btn-mobile ativo">
+                    <span>💼</span>
+                    <span>Vagas</span>
+                </button>
+                <button onclick="mudarParaAba('perfil')" id="btn-mobile-perfil" class="btn-mobile">
+                    <span>🧠</span>
+                    <span>Perfil</span>
+                </button>
+                <button onclick="mudarParaAba('cursos')" id="btn-mobile-cursos" class="btn-mobile">
+                    <span>📚</span>
+                    <span>Cursos</span>
+                </button>
+                <button onclick="mudarParaAba('ajustes')" id="btn-mobile-ajustes" class="btn-mobile">
+                    <span>🎨</span>
+                    <span>Ajustes</span>
+                </button>
+            </nav>
+<!--parte que fala sobre as vagas-->
+            <div class="conteúdo-principal">
+
+                <div id="aba-vagas" class="space-y-6">
+                    <div class="banner-aba">
+                        <span class="subtitulo-tutorial">Oportunidades</span>
+                        <h2>Vagas com Suporte Inclusivo</h2>
+                        <p class="descricao-checkbox">Estas vagas de emprego possuem estruturas que combinam com o seu perfil.</p>
+                    </div>
+<!--banco de dados onde ficam alojados as vagas-->
+                    <div id="container-vagas" class="grid-vagas"></div>
+                </div>
+<!--Area do perfil assistivo onde vai ficar alojados as condições de acessibilidade para preencher-->
+                <div id="aba-perfil" class="hidden">
+                    <div class="banner-aba aba-perfil-espacamento">
+                        <span class="subtitulo-tutorial">Suas Preferências</span>
+                        <h2>Configurar Acessibilidade</h2>
+                        <p class="descricao-checkbox">Escolha as adaptações ideais para filtrar as oportunidades automáticas no sistema.</p>
+                    </div>
+<!--Eu nao vou comentar tudo kkk, pra resumir todas as opções de acessibilidade-->
+                    <form onsubmit="event.preventDefault(); mudarParaTela('vagas');" class="banner-aba formulario-perfil">
+                        <div class="grid-checkbox-perfil">
+                            <label class="opcao-checkbox">
+                                <input type="checkbox" id="filtro-rampa" checked>
+                                <div>
+                                    <h4 class="titulo-checkbox">♿ Rampas de Acesso</h4>
+                                        <p class="descricao-checkbox">Ambiente físico adaptado para mobilidade.</p>
+                                </div>
+                            </label>
+
+                            <label class="opcao-checkbox">
+                                <input type="checkbox" id="filtro-homeoffice" checked>
+                                <div>
+                                    <h4 class="titulo-checkbox">🏠 Home Office Remoto</h4>
+                                    <p class="descricao-checkbox">Atividades 100% à distância.</p>
+                                </div>
+                            </label>
+
+                            <label class="opcao-checkbox">
+                                <input type="checkbox" id="filtro-libras">
+                                <div>
+                                    <h4 class="titulo-checkbox">🧏‍♂️ Tradutor em Libras</h4>
+                                    <p class="descricao-checkbox">Disponibilidade de profissionais de integração de sinais.</p>
+                                </div>
+                            </label>
+
+                            <label class="opcao-checkbox">
+                                <input type="checkbox" id="filtro-neurodiversidade">
+                                <div>
+                                    <h4 class="titulo-checkbox">🧠 Neurodiversidade (Autismo/TDAH)</h4>
+                                    <p class="descricao-checkbox">Vagas em empresas com rotinas previsíveis, comunicação clara e suporte à inclusão cognitiva.</p>
+                                </div>
+                            </label>
+
+                            <label class="opcao-checkbox">
+                                <input type="checkbox" id="filtro-visual">
+                                <div>
+                                    <h4 class="titulo-checkbox">👓 Deficiência Visual (Baixa Visão/Cegueira)</h4>
+                                    <p class="descricao-checkbox">Suporte a leitores de tela, amplificadores de caracteres e interfaces de alto contraste.</p>
+                                </div>
+                            </label>
+
+                            <label class="opcao-checkbox">
+                                <input type="checkbox" id="filtro-auditiva">
+                                <div>
+                                    <h4 class="titulo-checkbox">🧏 Deficiência Auditiva (Surdez/Hipoacusia)</h4>
+                                    <p class="descricao-checkbox">Ambientes preparados com comunicação escrita, legendas automáticas ou suporte em Libras.</p>
+                                </div>
+                            </label>
+                        </div>
+<!--Colocar o comprovante de laudo medico-->
+                        <div class="opcao-checkbox upload-laudo-container">
+                            <div>
+                                <h4 class="titulo-upload-laudo">📄 Comprovante ou Laudo Médico (Opcional)</h4>
+                                <p class="descricao-upload-laudo">Anexe seu laudo ou relatório para validar os requisitos assistivos junto às empresas.</p>
+                            </div>
+                            <label for="upload-comprovante" class="botao-falso-upload">
+                                SELECIONAR LAUDO (PDF, JPG)
+                            </label>
+                            <input type="file" id="upload-comprovante" accept=".pdf, .jpg, .jpeg, .png" class="hidden" onchange="mostrarNomeDoArquivo()">
+                            <span id="nome-arquivo-selecionado" class="nome-arquivo-texto">Nenhum arquivo selecionado</span>
+                        </div>
+<!--guarda requisito pra ficha-->
+                        <div class="container-botao-salvar">
+                    <button type="button" onclick="mudarParaTela('vagas')" class="botao botao-principal">Guardar Requisitos</button>                        </div>
+                    </form>
+                </div>
+<!--Area que fica as video aulas-->
+                <div id="aba-cursos" class="hidden">
+                    <div class="banner-aba">
+                        <span class="subtitulo-tutorial">Biblioteca</span>
+                        <h2>Aulas Curtas</h2>
+                        <p class="descricao-checkbox">Aprenda rápida e eficientemente sobre carreira e direitos da inclusão.</p>
+                    </div>
+<!--banco de daods onde está alojado os videos-->
+                    <div id="container-cursos" class="grid-cursos"></div>
+                </div>
+<!--aqui mostra a aba de colocar mais duas opções de ajustes e tambem pra descarregar seu relatório-->
+                <div id="aba-ajustes" class="hidden">
+                    <div class="banner-aba">
+                        <span class="subtitulo-tutorial">Preferências</span>
+                        <h2>Opções Visuais e Exportação</h2>
+                    </div>
+<!--ativar o modo de leitura-->
+                    <div class="container-ajustes-flex">
+                        <div class="banner-aba bloco-ajuste-interno">
+                            <div>
+                                <h3 class="titulo-ajuste-interno">Acessibilidade Visual</h3>
+                                <p class="descricao-ajuste-interno">Ative o modo leitura para destacar os blocos de texto e focar no que importa.</p>
+                            </div>
+                            <button id="btn-modo-leitura" onclick="alternarModoLeitura()" class="botao botao-principal">Ativar Modo Leitura</button>
+                        </div>
+<!--ativar a opção de daltonismo-->
+                        <div class="banner-aba bloco-ajuste-interno">
+                            <div>
+                                <h3 class="titulo-ajuste-interno">Modo Daltonismo</h3>
+                                <p class="descricao-ajuste-interno">Ajusta as cores dos botões e tags do portal para garantir uma navegação confortável e legível.</p>
+                            </div>
+                            <button id="btn-daltonismo" onclick="alternarDaltonismo()" class="botao botao-principal">Otimizar Cores</button>
+                        </div>
+                    </div>
+<!--DEscarregar o seu relatório-->
+                    <div class="banner-aba formulario-perfil">
+                        <h3 class="titulo-ajuste-interno">Descarregar Ficha de Dados</h3>
+                        <p class="descricao-ajuste-interno">Guarde a sua configuração assistiva num ficheiro de texto comum.</p>
+                        <div class="container-botoes-alinhados">
+                            <button onclick="baixarFicheiro('txt')" class="botao botao-principal">Descarregar TXT</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+<!--mensagem exibida que fala que a candidaturade tal coisa deu certo-->
+    <div id="modal-sucesso" class="overlay-modal hidden">
+        <div class="janela-modal">
+            <div class="icone-sucesso-modal">✓</div>
+            <h3 class="titulo-modal">Candidatura Concluída!</h3>
+            <p class="texto-modal">O seu currículo assistivo foi encaminhado com sucesso aos gestores da vaga.</p>
+            <button onclick="fecharModal()" class="botao botao-principal btn-login-extenso">Voltar ao Painel</button>
+        </div>
+    </div>
+<!--chamar java script-->
+    <script src="script.js"></script>
+</body>
+</html>
